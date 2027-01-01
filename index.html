@@ -348,6 +348,30 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:500;padding:0;margin-bot
 @media(max-width:900px){.app{flex-direction:column}nav{position:static;height:auto;width:100%;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px));overflow-x:auto}nav b{margin:0;padding:0 10px 0 4px}nav .gap,nav .end{margin:0}nav .st{display:none}main{width:100%}}
 @media(max-width:680px){main{padding:20px 16px 60px}.two,.stu{grid-template-columns:minmax(0,1fr)}h1{font-size:27px}.card{padding:18px 16px}.sl{max-height:190px;position:static}.wh{grid-template-columns:minmax(0,1fr) 52px 60px;gap:10px}.wh .c,.wh .stp{display:none}.rec{grid-template-columns:52px minmax(0,1fr) 38px;gap:4px 8px}.chips.lg .lgd{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .12s}}
+/* 작은 화면: 저장 상태 보이기, 메뉴 고정, 폰은 아래쪽 메뉴, 할 일 먼저 */
+.vs{display:contents}.vs>*{flex:none}.vs .mr{display:none}
+nav .st.bad{background:var(--nav);color:#ffffff;font-weight:600;border-radius:4px}
+@media(max-width:900px){html{scroll-padding-top:68px}nav{position:sticky;top:0;z-index:6}nav .st{display:block;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--side);border:1px solid var(--line);border-radius:4px;pointer-events:none}}
+@media(max-width:680px){html{scroll-padding-bottom:84px}main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}nav{overflow:visible}
+nav .st{position:static;flex:1 1 0;min-width:0;border:0;background:none;text-align:right;line-height:1.3;padding:4px 2px;font-size:12px}nav .st.bad{padding:4px 6px;flex:0 1 auto;margin-left:auto;text-align:center;background:var(--nav)}
+.vs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:var(--side);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.vs button{grid-column:span 2;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 0;font-size:12px}nav .vs button svg{display:block;width:20px;height:20px}
+.vs .mr{display:flex}.vs .mr.on{background:#e6e6e6;color:var(--ink);font-weight:600}.vs .x{display:none}nav.open .vs .x{display:flex;grid-column:span 3;order:-1}
+#toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.td2 .col{display:contents}.td2 .col>:first-child{order:-1}}
+/* 누르는 곳 넓히기 */
+@media(max-width:900px){nav button{padding:8px 7px;min-height:44px}.yr button{width:38px;min-height:44px}.yr select{min-height:44px;min-width:70px}nav .yr0{min-height:40px;padding:3px 8px}}
+@media(pointer:coarse){.wl .ln,.wl .ln input:not([type=checkbox]){min-height:42px}.wl .ln .ic{height:42px;width:42px}button.mn{min-height:40px}}
+/* 폰: 시간표는 월~금, 월~일이 한 화면에. 공휴일 이름은 날짜 아래에 */
+@media(max-width:680px){
+.tt{display:block;min-width:0}.tt thead,.tt tbody{display:block}.tt tr{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr)) 28px;border-top:1px solid var(--line)}.tt thead tr{border-top:0}
+.tt th{padding:9px 0}.tt th:nth-child(1),.tt th:nth-child(2){display:none}.tt th:nth-child(3){grid-column:2}
+.tt td{border-top:0;grid-row:1/3}.tt td:nth-child(1){grid-column:1;grid-row:1}.tt td:nth-child(2){grid-column:1;grid-row:2;border-left:0}.tt td:nth-child(3){grid-column:2}
+.tt input:not([type=checkbox]){padding:0 1px;font-size:14px}.tt td input[data-c]{height:100%;min-height:86px}.tt [data-f=n]{min-height:32px!important;font-weight:500}.tt .tm input{font-size:13px;text-align:center}.tt .tm input::-webkit-datetime-edit-ampm-field{display:none}.tt td .ic{width:27px;height:100%;padding:0}
+.wt7{min-width:0}.wr{grid-template-columns:32px repeat(7,minmax(0,1fr))}.wx span{font-size:12px}
+.hd .wn{flex-direction:column;align-items:center;padding:0;gap:2px}.hd .wn b{font-size:19px}.hd .t b{font-size:17px;padding:1px 6px}.hd .wn span{font-size:12px}
+.wcx .ec,.al .ec{display:none}.wcx .ev .et,.al .wi .et{padding:2px 1px 2px 3px;align-items:flex-start;gap:0}.al .wi>.et:first-child{padding-left:3px}.wcx .ev,.al .wi{font-size:12px;line-height:1.25}.wcx .et span:first-child,.al .et span:first-child{white-space:normal;word-break:break-all;text-overflow:clip;text-align:left}
+.mw:has(.hn){--r1:58px}.mc{flex-wrap:wrap}.mc .hn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;width:100%;white-space:normal;word-break:break-all;font-size:11px;line-height:1.2;padding:0 1px 0 4px}}
 </style>
 </head>
 <body>
@@ -537,12 +561,14 @@ const ui={view:'today',day:today(),week:mon(today()),month:today().slice(0,7),ys
 const calYr=()=>today().slice(0,4),schYr=()=>String(Math.max(2027,+today().slice(0,4)-(today().slice(5,7)<'03'?1:0)));
 const YS=()=>ui.ys||schYr(),YP=()=>ui.yp||calYr(),yrOf=x=>x.yr||'2027';
 const inYear=(s,y)=>{const d=pd(s),e=new Date(+y,d.getMonth(),d.getDate());return ymd(e)};
-const viewYr=()=>({today:()=>ui.day.slice(0,4),weekly:()=>add(ui.week,3).slice(0,4),monthly:()=>ui.month.slice(0,4),school:YS,students:YS,projects:YP}[ui.view]||calYr)();
+/* 한 해의 끝과 처음이 섞인 주: 이번 주면 오늘, 아니면 목요일을 기준으로 연도를 정함 */
+const wkDay=()=>ui.week===mon(today())?today():add(ui.week,3);
+const viewYr=()=>({today:()=>ui.day.slice(0,4),weekly:()=>wkDay().slice(0,4),monthly:()=>ui.month.slice(0,4),school:YS,students:YS,projects:YP}[ui.view]||calYr)();
 const baseYr=()=>/school|students/.test(ui.view)?schYr():calYr();
 function setYr(y){
   y=String(y);flush();
   if(ui.view==='today')ui.day=inYear(ui.day,y);
-  else if(ui.view==='weekly')ui.week=mon(inYear(add(ui.week,3),y));
+  else if(ui.view==='weekly'){const w=mon(inYear(wkDay(),y)),t=add(w,3).slice(0,4);ui.week=w===mon(today())?w:add(w,t<y?7:t>y?-7:0)}
   else if(ui.view==='monthly')ui.month=y+ui.month.slice(4);
   else if(ui.view==='projects')ui.yp=y===calYr()?'':y;
   else{ui.ys=y===schYr()?'':y;ui.sid='';ui.sq='';ui.rt='전체';ui.wf='전체'}
@@ -552,14 +578,15 @@ function yrBox(){
   const y=+viewYr(),c=+calYr(),sc=/school|students/.test(ui.view),L=[];for(let i=Math.min(y,2020);i<=Math.max(y,c+5);i++)L.push(i);
   return`<div class="yr"><button data-act="yr" data-n="-1" aria-label="이전 해">${I('l')}</button><select id="yrs" aria-label="연도">${L.map(i=>`<option value="${i}" ${i===y?'selected':''}>${i}${sc?'학년도':'년'}</option>`).join('')}</select><button data-act="yr" data-n="1" aria-label="다음 해">${I('r')}</button></div>${String(y)!==baseYr()?'<button class="yr0" data-act="yr0">올해로</button>':''}`;
 }
-const VIEWS=[['today','Today','gap'],['weekly','Weekly'],['monthly','Monthly'],['school','School','gap'],['students','Students'],['lessons','Lessons'],['projects','Projects'],['career','Career'],['settings','설정','end']];
+const VIEWS=[['today','Today','gap'],['weekly','Weekly'],['monthly','Monthly'],['school','School','gap'],['students','Students'],['lessons','Lessons'],['projects','Projects'],['career','Career'],['settings','Setting','end']];
 const NI={today:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9.5h16M8 3v4M16 3v4M9 14.5l2 2 4-4"/>',weekly:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M9.3 5v15M14.7 5v15"/>',monthly:'<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M4 15h16M9.3 10v10M14.7 10v10"/>',school:'<path d="M9 4h6v3H9zM9 5.5H6V20h12V5.5h-3M9 12h6M9 16h4"/>',students:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6"/>',projects:'<path d="M6 21V4M6 4.500h12l-3 4 3 4H6"/>',lessons:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/>',career:'<circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.500L7 21l5-2.500L17 21l-1.500-7.500"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+const MORE=/lessons|projects|career|settings/;
 let navView='',navShown='';
 /* 누르는 도중에 버튼이 새로 그려지면 클릭이 사라지므로, 바뀐 부분만 고침 */
 function nav(){
-  const nk=ui.view+viewYr()+calYr();if(navView!==nk){navView=nk;$('#nav').innerHTML=yrBox()+`<button data-go="search" ${ui.view==='search'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${NI.search}</svg>검색</button>`+VIEWS.map(([v,t,c])=>`<button data-go="${v}" class="${c||''}" ${ui.view===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${NI[v]}</svg>${t}</button>`).join('')+'<div class="st"></div>'}
+  const nk=ui.view+viewYr()+calYr();if(navView!==nk){navView=nk;$('#nav').innerHTML=yrBox()+`<button data-go="search" ${ui.view==='search'?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${NI.search}</svg>Search</button><div class="vs">`+VIEWS.map(([v,t,c])=>`<button data-go="${v}" class="${c||''} ${MORE.test(v)?'x':''}" ${ui.view===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${NI[v]}</svg>${t}</button>`).join('')+`<button data-act="more" class="mr ${MORE.test(ui.view)?'on':''}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>More</button></div><div class="st"></div>`}
   const cb=$('#nav [aria-current]');if(cb&&$('#nav').scrollWidth>$('#nav').clientWidth&&nk!==navShown){navShown=nk;cb.scrollIntoView({block:'nearest',inline:'center'})}
-  $('#nav .st').textContent=meta.url?state||'연결됨':'이 기기에만 저장 중';
+  $('#nav .st').textContent=meta.url?state||'연결됨':'이 기기에만 저장 중';$('#nav .st').classList.toggle('bad',!!meta.url&&/없음|안 됨/.test(state));
 }
 let held=false;
 function render(force){
@@ -691,7 +718,7 @@ function vToday(){
   ${s!==today()?'<button class="btn q" data-act="day0">Today</button>':''}<span class="sp"></span>
   <input type="date" id="jump" value="${s}" aria-label="날짜 고르기" style="width:auto"><button class="btn" data-act="evnew">일정 추가</button></header>
   <div class="strip">${Array.from({length:7},(_,i)=>{const d=add(mon(s),i);return`<button data-act="dayto" data-d="${d}" aria-pressed="${d===s}" class="${d===today()?'td':''} ${HOL[d]?'hh':''}" aria-label="${mdw(d)}${HOL[d]?' '+HOL[d]:''}"><b>${pd(d).getDate()}</b><span>${W[i]}</span></button>`}).join('')}</div>
-  <div class="two"><section class="pl"><div class="ct" style="margin:0"><h2>Schedule</h2></div>
+  <div class="two td2"><section class="pl"><div class="ct" style="margin:0"><h2>Schedule</h2></div>
   ${HOL[s]||flat.length||D.length||offs(s).length?`<div class="chips" style="margin:12px 0 4px">${[HOL[s],...offs(s).map(o=>o.title)].filter(Boolean).map(t=>`<span class="chip k-hol">${h(t)}</span>`).join('')}${flat.map(e=>`<div class="chip c ${evk(e)} ${evDone(e,s)?'dn':''}">${ck(e)}<button class="et" data-act="ev" data-id="${h(e.id)}"><span>${h(e.title)}</span></button></div>`).join('')}${D.map(w=>`<button class="chip l-school" data-act="gowork" data-id="${h(w.id)}">${h(w.title)}</button>`).join('')}</div>`:''}
   <div class="tl" id="tl" tabindex="0" role="group" aria-label="시간표"><div class="grid" style="height:${tall}px" data-a="${a}" data-h="${H}"><div class="slots" data-act="slot"></div>
   ${Array.from({length:(b-a)/60+1},(_,i)=>`<div class="hr" style="top:${y(a+i*60)}px"><span>${a/60+i}시</span><i></i></div>`).join('')}
@@ -731,7 +758,7 @@ function vWeek(){
   <div class="wr al"><span></span>${D.map((s,i)=>`<div data-day="${s}">${HOL[s]?`<div class="wi k-hol"><span class="et"><span>${HOL[s]}</span></span></div>`:''}${X[i].filter(x=>!x.at).map(x=>wItem(x,s)).join('')}</div>`).join('')}</div>
   <div class="tl" id="wtl" tabindex="0" role="group" aria-label="주간 시간표"><div class="wr" style="height:${24*H+20}px"><div class="wx">${Array.from({length:25},(_,i)=>`<span style="top:${y(i*60)}px">${i}시</span>`).join('')}</div>
   ${D.map((s,i)=>`<div class="wcx ${s===today()?'t':''}" data-day="${s}" data-a="0" data-h="${H}"><div class="slots" data-act="slot" data-d="${s}"></div>${place(X[i].filter(x=>x.at).map(x=>({...x.e,x})),H,y).map(g=>`<div class="ev ${g.e.x.c} ${g.ht>44?'tall':''} ${g.ht<22?'low':''} ${g.e.x.done?'dn':''}" ${g.e.x.drag?`draggable="true" data-drag="${h(g.e.id)}" data-from="${s}"`:''} style="top:${g.y}px;height:${g.ht}px;left:calc(2px + (100% - 4px)*${g.c/g.n});width:calc((100% - 4px)/${g.n})">${wChk(g.e.x,s)}<button class="et" data-act="ev" data-id="${h(g.e.id)}" data-d="${s}" title="${h(g.e.start+' '+g.e.title)}"><span>${h(g.e.title)}</span></button></div>`).join('')}${s===today()?'<div class="nl" id="wnow"></div>':''}</div>`).join('')}</div></div></div></div>`;
-  return`<header class="head"><div><div class="sub sm wk1">${add(w,3).slice(0,4)}년 ${weekNo(w)}주차</div><h1>${md(w)} – ${md(D[6])}</h1></div><button class="ic" data-act="wk" data-n="-7" aria-label="이전 주" style="align-self:flex-end">${I('l')}</button><button class="ic" data-act="wk" data-n="7" aria-label="다음 주" style="margin-left:-12px;align-self:flex-end">${I('r')}</button>${w!==mon(today())?'<button class="btn q" data-act="wk0" style="align-self:flex-end">이번 주로</button>':''}<span class="sp"></span><button class="btn q" data-act="print">인쇄</button><button class="btn" data-act="evnew">일정 추가</button></header>
+  return`<header class="head"><div><div class="sub sm wk1">${[...new Set([w.slice(0,4),D[6].slice(0,4)])].join('–')}년 ${weekNo(w)}주차</div><h1>${md(w)} – ${md(D[6])}</h1></div><button class="ic" data-act="wk" data-n="-7" aria-label="이전 주" style="align-self:flex-end">${I('l')}</button><button class="ic" data-act="wk" data-n="7" aria-label="다음 주" style="margin-left:-12px;align-self:flex-end">${I('r')}</button>${w!==mon(today())?'<button class="btn q" data-act="wk0" style="align-self:flex-end">이번 주로</button>':''}<span class="sp"></span><button class="btn q" data-act="print">인쇄</button><button class="btn" data-act="evnew">일정 추가</button></header>
   <div class="seg vt"><button data-act="wv" data-v="list" aria-pressed="${!grid}">주간 노트</button><button data-act="wv" data-v="time" aria-pressed="${grid}">주간 시간표</button>${legend}</div>
   ${grid?time():`<div class="wk2">${list()}<aside class="ws">${ckd.length?`<div class="wg1"><div class="num">${dn}<small>/ ${ckd.length}</small></div><div class="tk" aria-hidden="true"><i></i><i style="width:${dn/ckd.length*100}%"></i></div></div>`:''}${miniCal(w)}<label class="wm"><h3>Memo</h3><textarea rows="12" maxlength="6000" data-note="week:${w}|memo" aria-label="이번 주 메모">${h(note.memo)}</textarea></label></aside></div>`}`;
 }
@@ -753,7 +780,7 @@ function bars(a){
 }
 function vMonth(){
   const[y,m]=ui.month.split('-').map(Number),f=ui.month+'-01',s0=mon(f),last=ymd(new Date(y,m,0)),N=Math.ceil((dow(f)+pd(last).getDate())/7),mv=n=>ymd(new Date(y,m-1+n,1)).slice(0,7);
-  const week=i=>{const a=add(s0,i*7),B=bars(a);return`<div class="mw" style="grid-template-rows:34px repeat(${B.n},27px) minmax(10px,1fr)"><button class="wkn" data-act="gowk" data-d="${a}" aria-label="${md(a)} 주 Weekly로 열기">${weekNo(a)}</button>${B.D.map((s,k)=>`<div class="mc ${s.slice(0,7)!==ui.month?'o':''} ${s===today()?'t':''} ${HOL[s]?'h':''} ${k>4?'we':''}" style="grid-column:${k+2}" data-act="evnew" data-d="${s}" data-day="${s}"><button class="n" data-act="evnew" data-d="${s}" aria-label="${mdw(s)}${HOL[s]?' '+HOL[s]:''} 일정 추가">${pd(s).getDate()}</button>${HOL[s]?`<span class="hn">${HOL[s]}</span>`:''}</div>`).join('')}${B.O.map(x=>`<button class="e ${x.c} ${x.dn?'dn':''}" style="grid-column:${x.a+2}/${x.b+3};grid-row:${x.n+2}" data-act="${x.act}" data-id="${h(x.id)}" data-d="${x.s}" ${x.drag?`draggable="true" data-drag="${h(x.id)}" data-from="${x.s}"`:''}>${h(x.t)}</button>`).join('')}</div>`};
+  const week=i=>{const a=add(s0,i*7),B=bars(a);return`<div class="mw" style="grid-template-rows:var(--r1,34px) repeat(${B.n},27px) minmax(10px,1fr)"><button class="wkn" data-act="gowk" data-d="${a}" aria-label="${md(a)} 주 Weekly로 열기">${weekNo(a)}</button>${B.D.map((s,k)=>`<div class="mc ${s.slice(0,7)!==ui.month?'o':''} ${s===today()?'t':''} ${HOL[s]?'h':''} ${k>4?'we':''}" style="grid-column:${k+2}" data-act="evnew" data-d="${s}" data-day="${s}"><button class="n" data-act="evnew" data-d="${s}" aria-label="${mdw(s)}${HOL[s]?' '+HOL[s]:''} 일정 추가">${pd(s).getDate()}</button>${HOL[s]?`<span class="hn">${HOL[s]}</span>`:''}</div>`).join('')}${B.O.map(x=>`<button class="e ${x.c} ${x.dn?'dn':''}" style="grid-column:${x.a+2}/${x.b+3};grid-row:${x.n+2}" data-act="${x.act}" data-id="${h(x.id)}" data-d="${x.s}" ${x.drag?`draggable="true" data-drag="${h(x.id)}" data-from="${x.s}"`:''}>${h(x.t)}</button>`).join('')}</div>`};
   return`<header class="head"><div><div class="sub sm wk1">${y}년</div><h1>${m}월</h1></div><button class="ic" data-act="mo" data-n="-1" aria-label="이전 달" style="align-self:flex-end">${I('l')}</button><button class="ic" data-act="mo" data-n="1" aria-label="다음 달" style="margin-left:-12px;align-self:flex-end">${I('r')}</button>${ui.month!==today().slice(0,7)?'<button class="btn q" data-act="mo0" style="align-self:flex-end">이번 달로</button>':''}<span class="sp"></span><button class="btn q" data-act="print">인쇄</button><button class="btn q" data-act="paste">학사일정 붙여넣기</button><button class="btn" data-act="evnew">일정 추가</button></header>
   <div class="row">${legend}</div><div class="mo2"><div class="mcal"><div class="mw hdm"><span></span>${W.map(w=>`<span>${w}</span>`).join('')}</div>${Array.from({length:N},(_,i)=>week(i)).join('')}</div>
   <aside class="ws"><div class="m2">${miniMon(mv(-1))}${miniMon(mv(1))}</div><label class="wm"><h3>Memo</h3><textarea rows="10" maxlength="6000" data-note="month:${ui.month}|memo" aria-label="${m}월 메모">${h((get('note','month:'+ui.month)||{}).memo)}</textarea></label></aside></div>`;
@@ -958,7 +985,7 @@ function vHits(){
   ${!unlocked()&&vaults().length?'<button class="nw" data-go="students" style="margin-top:12px">학생 기록도 찾으려면 잠금을 풀어 주세요</button>':''}
   ${L.slice(0,N).map(x=>`<button class="hit" data-act="hit" data-k="${x.k}" data-id="${h(x.id)}" data-d="${x.d}"><span class="hd1">${x.d?`${x.d.slice(0,4)}<br>${x.k==='note'&&x.id.startsWith('month')?+x.d.slice(5,7)+'월':md(x.d)}`:''}</span><span><strong>${mark(x.t,q)}</strong>${x.b?`<span class="sn">${mark(snip(x.b,q),q)}</span>`:''}</span><span class="sub xs">${h(x.w||x.g)}</span></button>`).join('')||'<p class="empty">결과 없음</p>'}${L.length>N?`<p class="empty">외 ${L.length-N}건</p>`:''}`;
 }
-function vSearch(){return`<header class="head"><h1>검색</h1></header><input id="gq" type="search" value="${h(ui.q)}" aria-label="전체 검색" autocomplete="off" enterkeyhint="search"><div id="sr">${vHits()}</div>`}
+function vSearch(){return`<header class="head"><h1>Search</h1></header><input id="gq" type="search" value="${h(ui.q)}" aria-label="전체 검색" autocomplete="off" enterkeyhint="search"><div id="sr">${vHits()}</div>`}
 function openHit(k,id,d){
   const g=(v,f)=>{go(v);f?.()};
   if(k==='ev'){const e=get('ev',id),v=e.v||'today';if(v==='today')ui.day=d;else if(v==='weekly')ui.week=mon(d);else ui.month=d.slice(0,7);g(v,()=>evDlg(id,d))}
@@ -1058,7 +1085,7 @@ const linkCode=()=>btoa(JSON.stringify([meta.url,meta.key]));
 function vSettings(){
   if(!meta.pend&&!meta.url){meta.pend=newKey();save()}
   const live=/github\.io$/.test(location.hostname),n=Object.keys(meta.dirty).length;
-  return`<h1>설정</h1>
+  return`<h1>Setting</h1>
   <section class="card set">${live?`<h2>1. 인터넷에 올리기</h2><p class="sub" style="margin-top:6px">완료</p>`:`<details ${meta.url?'':'open'}><summary>1. 인터넷에 올리기 (GitHub)</summary><ol class="steps">
   <li><b>github.com</b>에서 무료로 가입하고 로그인해요.</li>
   <li>오른쪽 위 <b>+</b>를 누르고 <b>New repository</b>를 골라요.</li>
@@ -1147,7 +1174,11 @@ async function copy(t,m){try{await navigator.clipboard.writeText(t)}catch{const 
 const go=v=>{flush();document.activeElement?.blur?.();ui.view=v;ui.newcode='';ui.forgot=false;ui.setup=false;ui.les='';ui.tt=false;$('#tl')?.remove();$('#wtl')?.remove();ui.top=ui.wtop=null;render(true);scrollTo(0,0);if(v==='students')$('#vpw')?.focus();if(v==='search')$('#gq')?.focus()};
 const steps=(id,f)=>patch('work',id,{steps:f(get('work',id).steps||[])});
 const ms=(id,f)=>patch('proj',id,{ms:f(get('proj',id).ms||[])});
+/* 폰의 더보기: 다시 누르거나 다른 곳을 누르면 닫힘 */
+const more=o=>{$('#nav').classList.toggle('open',o);$('#nav .mr')?.setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-act=more]'))more(false)});
 const A={
+ more(){more(!$('#nav').classList.contains('open'));return 1},
  yr(b){setYr(+viewYr()+ +b.dataset.n)},yr0(){if(ui.view==='today')ui.day=today();else if(ui.view==='weekly')ui.week=mon(today());else if(ui.view==='monthly')ui.month=today().slice(0,7);else setYr(baseYr())},
  dayto(b){ui.day=b.dataset.d},ddnew(){ddDlg();return 1},dded(b){ddDlg(b.dataset.id);return 1},mto(b){ui.month=b.dataset.d},gowk(b){ui.week=b.dataset.d;go('weekly')},
  day(b){ui.day=add(ui.day,+b.dataset.n)},day0(){ui.day=today()},
