@@ -7,9 +7,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="플래너">
+<meta name="apple-mobile-web-app-title" content="Planner">
 <meta name="theme-color" content="#f7f7f7">
-<title>플래너</title>
+<title>Planner</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='5' fill='%232f2f2f'/%3E%3Crect x='16' y='18' width='32' height='7' rx='1' fill='%23ffffff'/%3E%3Crect x='16' y='30' width='22' height='7' rx='1' fill='%239e9e9e'/%3E%3Crect x='16' y='42' width='28' height='7' rx='1' fill='%23898989'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
@@ -446,12 +446,26 @@ async function call(url,key,since,rows){
   if(j.error)throw Error(j.error);
   return j;
 }
+/* 안드로이드 위젯이 읽을 목록: 오늘부터 3주 치를 시트에 한 줄로 적어 둠. 달라졌을 때만 다시 씀 */
+let synced=0;
+function widgetRow(){
+  const t=today(),cut=x=>String(x||'').slice(0,80),end=add(t,20);
+  const o={name:'위젯용 목록',v:1,from:t,to:end,days:{},todo:all('todo').filter(x=>x.done?x.done>=t:x.date<=end).sort((a,b)=>a.date.localeCompare(b.date)||(a.o||0)-(b.o||0)).slice(0,120).map(x=>[x.date,cut(x.text),x.done||'',x.star?1:0,x.id])};
+  for(let i=0;i<21;i++){
+    const s=add(t,i),L=[...evOn(s).map(e=>[e.tt?'c':'e',e.start||'',e.fin||'',cut(e.title),evDone(e,s)?1:0,e.td||'']),...dues(s).map(w=>['w','','',cut(w.title),0,''])],off=[HOL[s],...offs(s).map(x=>x.title)].filter(Boolean).join(', ');
+    if(L.length||off)o.days[s]={h:cut(off),i:L};
+    if(JSON.stringify(o).length>45000){delete o.days[s];o.to=add(s,-1);break}
+  }
+  const was=db['wg:list'];if(was&&JSON.stringify(was.d)===JSON.stringify(o))return false;
+  db['wg:list']={k:'wg',id:'list',u:Math.max(Date.now(),(was?.u||0)+1),x:0,d:o};meta.dirty['wg:list']=1;save(['wg:list']);return true;
+}
 async function sync(){
   if(!meta.url)return;
   if(syncing){again=true;return}
   syncing=true;state='저장 중';nav();
   try{
-    let more=true,changed=false,got;
+    if(Date.now()-synced<180000)widgetRow();
+    let more=true,changed=false,wg=0,got;
     while(more){
       const keys=Object.keys(meta.dirty).filter(k=>db[k]).slice(0,150),sent={};
       const rows=keys.map(k=>{const r=db[k];sent[k]=r.u;return[r.k,r.id,r.u,r.x?1:0,line(r),JSON.stringify(r.d)]});
@@ -461,8 +475,9 @@ async function sync(){
       for(const[k,id,u,x,s] of j.rows){const o=db[k+':'+id];if(!o||u>o.u){let d=null;try{d=JSON.parse(s)}catch{continue}db[k+':'+id]={k,id,u,x,d};got.push(k+':'+id);delete meta.dirty[k+':'+id];changed=true}}
       meta.rev=j.rev;save(got);
       more=j.more||Object.keys(meta.dirty).some(k=>db[k])&&keys.length===150;
+      if(!more&&!wg){wg=1;more=widgetRow()}
     }
-    state='저장됨';
+    state='저장됨';synced=Date.now();
     if(changed)refreshOpen();
     return true;
   }catch(e){state=navigator.onLine===false?'인터넷 연결 없음':'구글 시트에 저장 안 됨';sync.err=e.message;return false}
@@ -1050,7 +1065,7 @@ function vSettings(){
   <li>이름에 <b>planner</b>를 쓰고, <b>Public</b>을 고르고, <b>Add README</b>를 켠 다음 <b>Create repository</b>를 눌러요.</li>
   <li><b>Add file</b>, <b>Upload files</b>를 차례로 누르고 <b>index.html</b> 파일을 끌어다 놓은 뒤 <b>Commit changes</b>를 눌러요.</li>
   <li><b>Settings</b>, 왼쪽의 <b>Pages</b>로 가서 Branch를 <b>main</b>으로 바꾸고 <b>Save</b>를 눌러요.</li>
-  <li>몇 분 뒤 <b>https://내아이디.github.io/planner</b> 로 들어가면 플래너가 열려요. 2번은 그 주소에서 이어서 해 주세요.</li></ol></details>`}</section>
+  <li>몇 분 뒤 <b>https://내아이디.github.io/planner</b> 로 들어가면 Planner가 열려요. 2번은 그 주소에서 이어서 해 주세요.</li></ol></details>`}</section>
   <section class="card set"><h2>2. 구글 스프레드시트에 저장하기</h2>${meta.url&&!ui.setup?`<p style="margin-top:8px">${h(state==='구글 시트에 저장 안 됨'?'지금은 저장이 안 되고 있어요.':'연결되어 있어요.')} ${n?`아직 보내지 않은 기록 ${n}건`:'모든 기록이 저장됐어요.'}</p>${state==='구글 시트에 저장 안 됨'?`<p class="err" style="margin-top:6px">${h(sync.err)}</p>`:''}<div class="row wrap" style="margin-top:14px"><button class="btn" data-act="syncnow">지금 저장하기</button><button class="btn q" data-act="unlink">연결 끊기</button></div>`
   :`<ol class="steps">
   <li>개인 구글 계정으로 로그인하고, <b>sheets.new</b> 를 주소창에 쳐서 새 스프레드시트를 만들고, 이름을 "플래너 저장소"로 바꿔요.</li>
@@ -1184,7 +1199,7 @@ const A={
  unlink(){ask('연결 끊기','이 기기가 더 이상 구글 시트에 저장하지 않아요. 시트와 이 기기의 기록은 그대로 남아요.','연결 끊기',()=>{meta.url='';meta.key='';meta.rev=0;state='';save()});return 1},
  pwchange(){dlg('비밀번호 바꾸기','<label class="f">새 비밀번호 (8자 이상)<input type="password" name="a" minlength="8" required autocomplete="new-password"></label><label class="f">한 번 더 입력<input type="password" name="b" minlength="8" required autocomplete="new-password"></label>',{secret:1,async save(v){if(v.a!==v.b)return'두 비밀번호가 달라요.';for(const i in keys)await wrap(i,await crypto.subtle.exportKey('raw',keys[i]),v.a);toast('비밀번호를 바꿨어요.')}});return 1},
  async recode(){const c=newCode();for(const i in keys)await wrap(i,await crypto.subtle.exportKey('raw',keys[i]),'',c);ui.view='students';ui.newcode=c},
- export(){flush();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({planner:1,db})],{type:'application/json'}));a.download='플래너 백업 '+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return 1},
+ export(){flush();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({planner:1,db})],{type:'application/json'}));a.download='Planner 백업 '+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return 1},
  import(){$('#file').click();return 1},
  wipe(){ask('이 기기에서 기록 지우기',meta.url?(Object.keys(meta.dirty).length?'아직 구글 시트에 보내지 않은 기록이 있어요. 지우면 그 기록은 되찾을 수 없어요.':'구글 시트의 기록은 남아 있어서, 다시 연결하면 되돌아와요.'):'구글 시트에 연결되어 있지 않아서 지우면 되찾을 수 없어요. 먼저 백업 파일을 저장해 주세요.','지우기',()=>{clearTimeout(timer);keys={};open=new Map;draft=null;db={};meta={rev:0,url:'',key:'',dirty:{}};state='';try{localStorage.removeItem('planner.db')}catch{}mem={};wal={};walSet();if(idb)idb.transaction('rec','readwrite').objectStore('rec').clear();save()});return 1},
  dlgx(){closeDlg();return 1},dlgdel(){ondel?.();return 1},
@@ -1233,7 +1248,7 @@ $('#main').addEventListener('paste',e=>{const c=e.target.dataset?.c;if(!c)return
 $('#main').addEventListener('compositionend',e=>{if(e.target.id==='lq'){ui.lq=e.target.value;refocus('#lq')}if(e.target.id==='sq'){ui.sq=e.target.value;refocus('#sq')}});
 $('#main').addEventListener('change',e=>{const t=e.target;flush();
   if(t.id==='jump'&&t.value){ui.day=t.value;t.blur();render(true)}
-  if(t.id==='file'&&t.files[0])t.files[0].text().then(s=>{let j;try{j=JSON.parse(s)}catch{}if(!j?.planner||typeof j.db!=='object'){toast('플래너 백업 파일이 아니에요.');return}const ks=[];let n=0;for(const r of Object.values(j.db)){if(!r||typeof r.k!=='string'||typeof r.id!=='string'||!(r.u>0))continue;const k=r.k+':'+r.id;if(!db[k]||r.u>db[k].u){db[k]={k:r.k,id:r.id,u:r.u,x:r.x?1:0,d:r.d};meta.dirty[k]=1;ks.push(k);n++}}save(ks);queue();refreshOpen();toast(n?n+'건을 불러왔어요.':'이미 최신 기록이에요.')})});
+  if(t.id==='file'&&t.files[0])t.files[0].text().then(s=>{let j;try{j=JSON.parse(s)}catch{}if(!j?.planner||typeof j.db!=='object'){toast('Planner 백업 파일이 아니에요.');return}const ks=[];let n=0;for(const r of Object.values(j.db)){if(!r||typeof r.k!=='string'||typeof r.id!=='string'||!(r.u>0))continue;const k=r.k+':'+r.id;if(!db[k]||r.u>db[k].u){db[k]={k:r.k,id:r.id,u:r.u,x:r.x?1:0,d:r.d};meta.dirty[k]=1;ks.push(k);n++}}save(ks);queue();refreshOpen();toast(n?n+'건을 불러왔어요.':'이미 최신 기록이에요.')})});
 addEventListener('pagehide',flush);
 load(true).then(()=>{render(true);sync();navigator.storage?.persist?.().catch(()=>{})});
 }
